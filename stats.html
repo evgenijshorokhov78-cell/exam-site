@@ -8,7 +8,7 @@
 </head>
 <body>
     <header class="navbar">
-        <span class="logo">💻 Пробный ЕГЭ</span>
+        <span class="logo">🎄 Пробный ЕГЭ</span>
         <nav>
             <a href="dashboard.html">Кабинет</a>
             <a href="stats.html">Моя статистика</a>
@@ -36,6 +36,7 @@
         const user = requireAuth();
         if (user) {
             initThemeToggle();
+            initSnow();
             highlightNav();
             document.getElementById('logoutBtn').addEventListener('click', e => {
                 e.preventDefault();
@@ -197,12 +198,12 @@
                         datasets: [{
                             label: 'Тестовый балл',
                             data: chartValues,
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59,130,246,.1)',
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'rgba(231,76,60,.12)',
                             tension: 0.3,
                             fill: true,
                             pointRadius: 6,
-                            pointBackgroundColor: '#3b82f6'
+                            pointBackgroundColor: '#e74c3c'
                         }]
                     },
                     options: {
