@@ -1,5 +1,5 @@
 /* ============================================================
-   Пробный ЕГЭ — дизайн-система
+   Пробный ЕГЭ — Новогоднее оформление 🎄
    1. Переменные и темы
    2. Reset & base
    3. Типографика
@@ -16,105 +16,121 @@
    14. Табы
    15. Toast
    16. Спиннер
-   17. Утилиты
-   18. Адаптив
+   17. Снег
+   18. Утилиты
+   19. Адаптив
    ============================================================ */
 
 /* ---------- 1. Переменные и темы ---------- */
 :root {
-    --bg: #f4f6f9;
+    --bg: #f2f7f4;
     --surface: #ffffff;
-    --surface-2: #f8f9fb;
-    --text: #1f2933;
-    --text-muted: #6b7280;
-    --border: #e5e7eb;
-    --border-strong: #d1d5db;
+    --surface-2: #f1f7f3;
+    --text: #1a2b22;
+    --text-muted: #5f7268;
+    --border: #dbe7df;
+    --border-strong: #c5d8cc;
 
-    --primary: #3b82f6;
-    --primary-hover: #2563eb;
-    --primary-soft: #eff6ff;
+    --primary: #c0392b;          /* праздничный красный */
+    --primary-hover: #a93226;
+    --primary-soft: #fdecea;
 
-    --success: #10b981;
-    --success-soft: #d1fae5;
-    --success-text: #065f46;
+    --success: #1e8449;          /* изумруд */
+    --success-soft: #d5f5e3;
+    --success-text: #145a32;
 
-    --warning: #f59e0b;
-    --warning-soft: #fef3c7;
-    --warning-text: #92400e;
+    --warning: #d68910;          /* золото */
+    --warning-soft: #fef5e7;
+    --warning-text: #7e5109;
 
-    --danger: #ef4444;
-    --danger-soft: #fee2e2;
-    --danger-text: #991b1b;
+    --danger: #c0392b;
+    --danger-soft: #fdecea;
+    --danger-text: #7b241c;
 
-    --purple: #8b5cf6;
+    --purple: #8e44ad;
 
     --radius: 12px;
     --radius-sm: 8px;
     --radius-lg: 16px;
 
-    --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
-    --shadow: 0 2px 8px rgba(0,0,0,.06);
-    --shadow-lg: 0 8px 24px rgba(0,0,0,.10);
+    --shadow-sm: 0 1px 3px rgba(20, 60, 40, .07);
+    --shadow: 0 4px 14px rgba(20, 60, 40, .09);
+    --shadow-lg: 0 12px 32px rgba(20, 60, 40, .14);
 
     --transition: .18s ease;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #0f172a;
-        --surface: #1e293b;
-        --surface-2: #273449;
-        --text: #e2e8f0;
-        --text-muted: #94a3b8;
-        --border: #334155;
-        --border-strong: #475569;
+        --bg: #0a1f16;
+        --surface: #112a20;
+        --surface-2: #17382b;
+        --text: #e6f2ec;
+        --text-muted: #9bb8a8;
+        --border: #1f4435;
+        --border-strong: #2d5c48;
 
-        --primary-soft: #1e3a5f;
-        --success-soft: #064e3b;
-        --success-text: #6ee7b7;
-        --warning-soft: #78350f;
-        --warning-text: #fcd34d;
-        --danger-soft: #7f1d1d;
-        --danger-text: #fca5a5;
+        --primary: #e74c3c;
+        --primary-hover: #ff6b5a;
+        --primary-soft: #3b1e1a;
+        --success: #2ecc71;
+        --success-soft: #123d27;
+        --success-text: #8ee4b0;
+        --warning: #f1c40f;
+        --warning-soft: #3d3110;
+        --warning-text: #f7dc6f;
+        --danger: #e74c3c;
+        --danger-soft: #3b1a17;
+        --danger-text: #f5a29a;
 
-        --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
-        --shadow: 0 2px 8px rgba(0,0,0,.35);
-        --shadow-lg: 0 8px 24px rgba(0,0,0,.5);
+        --shadow-sm: 0 1px 3px rgba(0,0,0,.35);
+        --shadow: 0 4px 14px rgba(0,0,0,.45);
+        --shadow-lg: 0 12px 32px rgba(0,0,0,.6);
     }
 }
 
 html[data-theme="dark"] {
-    --bg: #0f172a;
-    --surface: #1e293b;
-    --surface-2: #273449;
-    --text: #e2e8f0;
-    --text-muted: #94a3b8;
-    --border: #334155;
-    --border-strong: #475569;
-    --primary-soft: #1e3a5f;
-    --success-soft: #064e3b;
-    --success-text: #6ee7b7;
-    --warning-soft: #78350f;
-    --warning-text: #fcd34d;
-    --danger-soft: #7f1d1d;
-    --danger-text: #fca5a5;
+    --bg: #0a1f16;
+    --surface: #112a20;
+    --surface-2: #17382b;
+    --text: #e6f2ec;
+    --text-muted: #9bb8a8;
+    --border: #1f4435;
+    --border-strong: #2d5c48;
+    --primary: #e74c3c;
+    --primary-hover: #ff6b5a;
+    --primary-soft: #3b1e1a;
+    --success: #2ecc71;
+    --success-soft: #123d27;
+    --success-text: #8ee4b0;
+    --warning: #f1c40f;
+    --warning-soft: #3d3110;
+    --warning-text: #f7dc6f;
+    --danger: #e74c3c;
+    --danger-soft: #3b1a17;
+    --danger-text: #f5a29a;
 }
 
 html[data-theme="light"] {
-    --bg: #f4f6f9;
+    --bg: #f2f7f4;
     --surface: #ffffff;
-    --surface-2: #f8f9fb;
-    --text: #1f2933;
-    --text-muted: #6b7280;
-    --border: #e5e7eb;
-    --border-strong: #d1d5db;
-    --primary-soft: #eff6ff;
-    --success-soft: #d1fae5;
-    --success-text: #065f46;
-    --warning-soft: #fef3c7;
-    --warning-text: #92400e;
-    --danger-soft: #fee2e2;
-    --danger-text: #991b1b;
+    --surface-2: #f1f7f3;
+    --text: #1a2b22;
+    --text-muted: #5f7268;
+    --border: #dbe7df;
+    --border-strong: #c5d8cc;
+    --primary: #c0392b;
+    --primary-hover: #a93226;
+    --primary-soft: #fdecea;
+    --success: #1e8449;
+    --success-soft: #d5f5e3;
+    --success-text: #145a32;
+    --warning: #d68910;
+    --warning-soft: #fef5e7;
+    --warning-text: #7e5109;
+    --danger: #c0392b;
+    --danger-soft: #fdecea;
+    --danger-text: #7b241c;
 }
 
 /* ---------- 2. Reset & base ---------- */
@@ -128,7 +144,12 @@ html { scroll-behavior: smooth; }
 
 body {
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-    background: var(--bg);
+    background:
+        radial-gradient(circle at 10% 10%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+        radial-gradient(circle at 85% 25%, rgba(255,255,255,.8) 0 2px, transparent 3px),
+        radial-gradient(circle at 30% 70%, rgba(255,255,255,.7) 0 1.5px, transparent 2.5px),
+        var(--bg);
+    background-size: 180px 180px, 240px 240px, 200px 200px, auto;
     color: var(--text);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
@@ -148,27 +169,27 @@ img, svg { max-width: 100%; display: block; }
 /* ---------- 3. Типографика ---------- */
 h1 {
     font-size: 28px;
-    font-weight: 700;
+    font-weight: 800;
     margin-bottom: 20px;
     letter-spacing: -.02em;
 }
 
 h2 {
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 700;
     margin-bottom: 12px;
 }
 
 h3 {
     font-size: 17px;
-    font-weight: 600;
+    font-weight: 700;
     margin-bottom: 8px;
 }
 
 .section-title {
     margin: 36px 0 16px;
     font-size: 21px;
-    font-weight: 700;
+    font-weight: 800;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -177,27 +198,42 @@ h3 {
 .text-muted { color: var(--text-muted); }
 .text-small { font-size: 14px; }
 
-/* ---------- 4. Навбар ---------- */
+/* ---------- 4. Навбар (шапка с гирляндой) ---------- */
 .navbar {
-    background: var(--surface);
-    color: var(--text);
+    background: linear-gradient(90deg, #145a32 0%, #1e8449 50%, #145a32 100%);
+    color: white;
     padding: 14px 32px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 50;
+    box-shadow: 0 2px 12px rgba(0,0,0,.2);
+}
+
+.navbar::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 4px;
+    background: repeating-linear-gradient(
+        90deg,
+        #f1c40f 0 14px,
+        #e74c3c 14px 28px,
+        #27ae60 28px 42px,
+        #f1c40f 42px 56px
+    );
+    opacity: .85;
 }
 
 .navbar .logo {
     font-size: 19px;
-    font-weight: 700;
+    font-weight: 800;
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--text);
+    color: white;
 }
 
 .navbar nav {
@@ -207,30 +243,30 @@ h3 {
 }
 
 .navbar nav a {
-    color: var(--text-muted);
+    color: #eafaf1;
     padding: 8px 14px;
     border-radius: var(--radius-sm);
     font-size: 15px;
-    font-weight: 500;
+    font-weight: 600;
     text-decoration: none;
     transition: background var(--transition), color var(--transition);
 }
 
 .navbar nav a:hover {
-    background: var(--surface-2);
-    color: var(--primary);
+    background: rgba(255,255,255,.15);
+    color: #f1c40f;
     text-decoration: none;
 }
 
 .navbar nav a.active {
-    background: var(--primary-soft);
-    color: var(--primary);
+    background: rgba(255,255,255,.22);
+    color: #f1c40f;
 }
 
-.theme-toggle {
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--text-muted);
+.theme-toggle, .snow-toggle {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.25);
+    color: white;
     width: 38px;
     height: 38px;
     border-radius: var(--radius-sm);
@@ -239,12 +275,11 @@ h3 {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background var(--transition), border-color var(--transition);
+    transition: background var(--transition);
     margin-left: 8px;
 }
-.theme-toggle:hover {
-    background: var(--surface-2);
-    border-color: var(--border-strong);
+.theme-toggle:hover, .snow-toggle:hover {
+    background: rgba(255,255,255,.25);
 }
 
 /* ---------- 5. Layout ---------- */
@@ -273,6 +308,7 @@ main.wide { max-width: 1280px; }
     border: 1px solid var(--border);
     margin-bottom: 20px;
     transition: box-shadow var(--transition);
+    position: relative;
 }
 
 .card:hover { box-shadow: var(--shadow); }
@@ -292,7 +328,7 @@ main.wide { max-width: 1280px; }
     border-radius: var(--radius-sm);
     border: none;
     font-size: 15px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     text-decoration: none;
     transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
@@ -320,10 +356,10 @@ main.wide { max-width: 1280px; }
 }
 
 .btn-success { background: var(--success); }
-.btn-success:hover { background: #059669; }
+.btn-success:hover { background: #196f3d; }
 
 .btn-danger { background: var(--danger); }
-.btn-danger:hover { background: #dc2626; }
+.btn-danger:hover { background: #a93226; }
 
 .btn-sm { padding: 6px 14px; font-size: 14px; }
 
@@ -338,8 +374,7 @@ main.wide { max-width: 1280px; }
 }
 .btn-icon:hover { background: var(--surface-2); }
 
-.btn:disabled,
-button:disabled {
+.btn:disabled, button:disabled {
     opacity: .55;
     cursor: not-allowed;
     transform: none !important;
@@ -355,6 +390,17 @@ button:disabled {
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
     border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-container::before {
+    content: "🎄";
+    position: absolute;
+    top: -10px; right: -6px;
+    font-size: 64px;
+    opacity: .12;
+    transform: rotate(15deg);
 }
 
 .auth-container h1 {
@@ -367,7 +413,7 @@ button:disabled {
     margin-top: 14px;
     font-size: 14px;
     color: var(--text-muted);
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .auth-container .links {
@@ -381,16 +427,16 @@ button:disabled {
     width: 100%;
     margin-top: 24px;
     padding: 12px;
-    background: var(--primary);
+    background: linear-gradient(90deg, #c0392b, #e74c3c);
     color: white;
     border: none;
     border-radius: var(--radius-sm);
     font-size: 16px;
-    font-weight: 500;
+    font-weight: 700;
     cursor: pointer;
-    transition: background var(--transition);
+    transition: filter var(--transition);
 }
-.auth-container button[type="submit"]:hover { background: var(--primary-hover); }
+.auth-container button[type="submit"]:hover { filter: brightness(1.08); }
 
 input[type="text"],
 input[type="password"],
@@ -411,9 +457,7 @@ textarea {
     transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-input:focus,
-select:focus,
-textarea:focus {
+input:focus, select:focus, textarea:focus {
     outline: none;
     border-color: var(--primary);
     box-shadow: 0 0 0 3px var(--primary-soft);
@@ -422,7 +466,7 @@ textarea:focus {
 label {
     font-size: 14px;
     color: var(--text-muted);
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .error-msg {
@@ -467,11 +511,11 @@ th, td {
 
 th {
     background: var(--surface-2);
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: .03em;
+    letter-spacing: .04em;
     position: sticky;
     top: 0;
     z-index: 1;
@@ -490,7 +534,7 @@ tbody tr { transition: background var(--transition); }
     padding: 4px 10px;
     border-radius: 20px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
 }
 
@@ -510,6 +554,7 @@ tbody tr { transition: background var(--transition); }
     display: flex;
     flex-direction: column;
     transition: box-shadow var(--transition), transform var(--transition);
+    position: relative;
 }
 
 .exam-card:hover {
@@ -566,7 +611,7 @@ tbody tr { transition: background var(--transition); }
 
 .kpi-value {
     font-size: 34px;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1.1;
     margin: 8px 0;
 }
@@ -612,7 +657,7 @@ tbody tr { transition: background var(--transition); }
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,.5);
+    background: rgba(0,0,0,.55);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -669,7 +714,7 @@ tbody tr { transition: background var(--transition); }
     border: none;
     background: none;
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--text-muted);
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
@@ -682,7 +727,7 @@ tbody tr { transition: background var(--transition); }
 .tab.active {
     color: var(--primary);
     border-bottom-color: var(--primary);
-    font-weight: 600;
+    font-weight: 700;
 }
 
 /* ---------- 15. Toast ---------- */
@@ -746,7 +791,41 @@ tbody tr { transition: background var(--transition); }
 }
 .loading-block p { margin-top: 16px; font-size: 15px; }
 
-/* ---------- 17. Утилиты ---------- */
+/* ---------- 17. Снег ❄️ ---------- */
+.snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    overflow: hidden;
+}
+
+.snowflake {
+    position: absolute;
+    top: -10px;
+    color: #ffffff;
+    font-size: 14px;
+    opacity: .8;
+    text-shadow: 0 0 6px rgba(255,255,255,.7);
+    animation: fall linear infinite;
+}
+
+html[data-theme="light"] .snowflake { color: #7fb3d5; text-shadow: none; }
+
+@keyframes fall {
+    0%   { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+    10%  { opacity: .9; }
+    100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+}
+
+/* Отключение снега */
+body.no-snow .snow { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .snowflake { display: none; }
+}
+
+/* ---------- 18. Утилиты ---------- */
 .empty-state {
     text-align: center;
     padding: 40px 20px;
@@ -777,11 +856,11 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--warning);
     outline-offset: 2px;
 }
 
-/* ---------- 18. Адаптив ---------- */
+/* ---------- 19. Адаптив ---------- */
 @media (max-width: 768px) {
     .navbar {
         flex-direction: column;
@@ -822,7 +901,7 @@ select:focus-visible {
 }
 
 @media print {
-    .navbar, .tabs, .btn, .toast-container { display: none !important; }
+    .navbar, .tabs, .btn, .toast-container, .snow { display: none !important; }
     .card { box-shadow: none; border: 1px solid #ccc; }
     body { background: white; color: black; }
 }
