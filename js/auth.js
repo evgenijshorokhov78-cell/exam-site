@@ -61,7 +61,6 @@ function initSnow() {
         document.body.classList.add('no-snow');
     }
 
-    // Создаём контейнер
     let snowContainer = document.querySelector('.snow');
     if (!snowContainer) {
         snowContainer = document.createElement('div');
@@ -69,22 +68,23 @@ function initSnow() {
         document.body.appendChild(snowContainer);
     }
 
-    const flakesCount = 40;
-    for (let i = 0; i < flakesCount; i++) {
-        const flake = document.createElement('span');
-        flake.className = 'snowflake';
-        flake.textContent = ['❄','❅','❆'][Math.floor(Math.random()*3)];
-        flake.style.left = Math.random() * 100 + '%';
-        flake.style.fontSize = (10 + Math.random() * 14) + 'px';
-        flake.style.animationDuration = (6 + Math.random() * 10) + 's';
-        flake.style.animationDelay = (Math.random() * 8) + 's';
-        flake.style.opacity = (0.4 + Math.random() * 0.6).toFixed(2);
-        snowContainer.appendChild(flake);
+    if (snowContainer.childElementCount === 0) {
+        const flakesCount = 40;
+        for (let i = 0; i < flakesCount; i++) {
+            const flake = document.createElement('span');
+            flake.className = 'snowflake';
+            flake.textContent = ['❄','❅','❆'][Math.floor(Math.random()*3)];
+            flake.style.left = Math.random() * 100 + '%';
+            flake.style.fontSize = (10 + Math.random() * 14) + 'px';
+            flake.style.animationDuration = (6 + Math.random() * 10) + 's';
+            flake.style.animationDelay = (Math.random() * 8) + 's';
+            flake.style.opacity = (0.4 + Math.random() * 0.6).toFixed(2);
+            snowContainer.appendChild(flake);
+        }
     }
 
-    // Кнопка отключения снега в навбаре
     const nav = document.querySelector('.navbar nav');
-    if (nav) {
+    if (nav && !nav.querySelector('.snow-toggle')) {
         const snowBtn = document.createElement('button');
         snowBtn.className = 'snow-toggle';
         snowBtn.title = 'Снег вкл/выкл';
