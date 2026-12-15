@@ -1,4 +1,5 @@
 /* Toast-уведомления */
+
 function ensureToastContainer() {
     let c = document.querySelector('.toast-container');
     if (!c) {
