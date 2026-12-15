@@ -1,4 +1,4 @@
-/* Проверка авторизации, выход, переключение темы */
+/* Проверка авторизации, выход, тема, снег */
 
 function requireAuth() {
     const raw = localStorage.getItem('currentUser');
@@ -9,7 +9,6 @@ function requireAuth() {
     try {
         const user = JSON.parse(raw);
         if (!user.token) {
-            // Старая сессия без токена — выходим
             localStorage.removeItem('currentUser');
             window.location.replace('login.html');
             return null;
@@ -56,7 +55,50 @@ function initThemeToggle() {
     if (nav) nav.appendChild(btn);
 }
 
-/* Подсветка активной ссылки в навбаре */
+/* ❄️ Снег */
+function initSnow() {
+    if (localStorage.getItem('noSnow') === '1') {
+        document.body.classList.add('no-snow');
+    }
+
+    // Создаём контейнер
+    let snowContainer = document.querySelector('.snow');
+    if (!snowContainer) {
+        snowContainer = document.createElement('div');
+        snowContainer.className = 'snow';
+        document.body.appendChild(snowContainer);
+    }
+
+    const flakesCount = 40;
+    for (let i = 0; i < flakesCount; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'snowflake';
+        flake.textContent = ['❄','❅','❆'][Math.floor(Math.random()*3)];
+        flake.style.left = Math.random() * 100 + '%';
+        flake.style.fontSize = (10 + Math.random() * 14) + 'px';
+        flake.style.animationDuration = (6 + Math.random() * 10) + 's';
+        flake.style.animationDelay = (Math.random() * 8) + 's';
+        flake.style.opacity = (0.4 + Math.random() * 0.6).toFixed(2);
+        snowContainer.appendChild(flake);
+    }
+
+    // Кнопка отключения снега в навбаре
+    const nav = document.querySelector('.navbar nav');
+    if (nav) {
+        const snowBtn = document.createElement('button');
+        snowBtn.className = 'snow-toggle';
+        snowBtn.title = 'Снег вкл/выкл';
+        snowBtn.textContent = document.body.classList.contains('no-snow') ? '☃️' : '❄️';
+        snowBtn.addEventListener('click', () => {
+            document.body.classList.toggle('no-snow');
+            const off = document.body.classList.contains('no-snow');
+            localStorage.setItem('noSnow', off ? '1' : '0');
+            snowBtn.textContent = off ? '☃️' : '❄️';
+        });
+        nav.appendChild(snowBtn);
+    }
+}
+
 function highlightNav() {
     const path = location.pathname.split('/').pop() || 'dashboard.html';
     document.querySelectorAll('.navbar nav a').forEach(a => {
