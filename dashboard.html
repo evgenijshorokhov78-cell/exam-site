@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Экзамены — Пробный ЕГЭ по информатике</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <span class="logo">💻 Пробный ЕГЭ</span>
+        <nav>
+            <a href="dashboard.html">Кабинет</a>
+            <a href="stats.html">Моя статистика</a>
+            <a href="#" id="logoutBtn">Выйти</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Пробные экзамены по информатике</h1>
+
+        <div id="loading" class="loading-block">
+            <div class="spinner"></div>
+            <p>Загрузка данных...</p>
+        </div>
+
+        <div id="content" style="display: none;">
+            <h2 class="section-title">📅 Предстоящие</h2>
+            <div id="upcomingBlock" class="grid"></div>
+
+            <h2 class="section-title">✅ Прошедшие</h2>
+            <div id="finishedBlock" class="grid"></div>
+        </div>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const user = requireAuth();
+        if (user) {
+            initThemeToggle();
+            highlightNav();
+
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                logout();
+            });
+
+            loadExams();
+        }
+
+        async function loadExams() {
+            const loading = document.getElementById('loading');
+            const content = document.getElementById('content');
+            loading.innerHTML = '<div class="spinner"></div><p>Загрузка данных...</p>';
+            loading.style.display = 'block';
+            content.style.display = 'none';
+
+            try {
+                const data = await apiGet('getExamsPageData', { token: user.token });
+                const mySignups = data.signups || [];
+
+                loading.style.display = 'none';
+                content.style.display = 'block';
+
+                renderExams('upcomingBlock', data.upcoming, mySignups, false);
+                renderExams('finishedBlock', data.finished, mySignups, true);
+
+                document.querySelectorAll('button[data-action]').forEach(btn => {
+                    btn.addEventListener('click', () => handleSignupAction(btn));
+                });
+            } catch (err) {
+                loading.innerHTML = `
+                    <p style="color: var(--danger);">Ошибка загрузки: ${esc(err.message)}</p>
+                    <button class="btn" style="margin-top: 16px;" onclick="loadExams()">Попробовать снова</button>
+                `;
+            }
+        }
+
+        function renderExams(containerId, exams, mySignups, isFinished) {
+            const block = document.getElementById(containerId);
+
+            if (!exams || !exams.length) {
+                block.innerHTML = `<div class="card empty-state">${isFinished ? 'Прошедших' : 'Предстоящих'} экзаменов пока нет.</div>`;
+                return;
+            }
+
+            block.innerHTML = exams.map(exam => {
+                const isSigned = mySignups.includes(exam.title);
+                const signupOpen = exam.signupOpen !== false;
+                const daysLeft = exam.daysUntilClose;
+
+                return `
+                    <div class="exam-card ${isFinished ? 'finished' : ''}">
+                        <h3>${esc(exam.title)}</h3>
+                        <p class="meta">📅 ${esc(exam.date)}${exam.time ? ', ' + esc(exam.time) : ''}</p>
+                        ${exam.duration ? `<p class="meta">⏱ ${esc(exam.duration)}</p>` : ''}
+                        ${!isFinished ? `
+                            <p style="margin-top: 10px;">
+                                ${isSigned
+                                    ? '<span class="badge badge-green">Вы записаны</span>'
+                                    : '<span class="badge badge-yellow">Не записан</span>'}
+                                ${!signupOpen ? '<span class="badge badge-red">Запись закрыта</span>' : ''}
+                            </p>
+                            ${signupOpen && daysLeft !== null && daysLeft !== undefined
+                                ? `<p class="meta" style="margin-top: 6px;">⏳ До закрытия записи: ${daysLeft} дн.</p>`
+                                : ''}
+                            <div class="actions">
+                                ${isSigned
+                                    ? `<button class="btn btn-secondary btn-sm" data-action="cancel" data-exam="${esc(exam.title)}">Отменить запись</button>`
+                                    : (signupOpen
+                                        ? `<button class="btn btn-success btn-sm" data-action="signup" data-exam="${esc(exam.title)}">✍️ Записаться</button>`
+                                        : `<button class="btn btn-secondary btn-sm" disabled>Запись закрыта</button>`)}
+                            </div>
+                        ` : `
+                            <div class="actions">
+                                <a href="stats.html" class="btn btn-secondary btn-sm">Разбор</a>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function handleSignupAction(btn) {
+            const action = btn.dataset.action;
+            const examTitle = btn.dataset.exam;
+            const apiAction = action === 'signup' ? 'signup' : 'cancelSignup';
+
+            btn.disabled = true;
+            const original = btn.textContent;
+            btn.textContent = '...';
+
+            try {
+                await apiGet(apiAction, { token: user.token, exam: examTitle });
+                toast(action === 'signup' ? '✅ Вы записаны' : 'Запись отменена', 'success');
+                await loadExams();
+            } catch (err) {
+                toast('❌ ' + err.message, 'error');
+                btn.disabled = false;
+                btn.textContent = original;
+            }
+        }
+    </script>
+</body>
+</html>

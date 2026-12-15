@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация — Пробный ЕГЭ по информатике</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <h1>📝 Регистрация</h1>
+        <div id="message"></div>
+
+        <form id="registerForm">
+            <label>Фамилия и имя
+                <input type="text" id="name" placeholder="Иванов Иван" required>
+            </label>
+            <label>Класс
+                <input type="text" id="grade" placeholder="10А" required>
+            </label>
+            <label>Логин
+                <input type="text" id="login" placeholder="Придумайте логин" autocomplete="username" required>
+            </label>
+            <label>Пароль
+                <input type="password" id="password" placeholder="Минимум 6 символов" minlength="6" autocomplete="new-password" required>
+            </label>
+            <button type="submit" id="submitBtn">Создать аккаунт</button>
+        </form>
+
+        <p class="links">Уже есть аккаунт? <a href="login.html">Войти</a></p>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        const form = document.getElementById('registerForm');
+        const message = document.getElementById('message');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            message.innerHTML = '';
+
+            const name = document.getElementById('name').value.trim();
+            const grade = document.getElementById('grade').value.trim();
+            const login = document.getElementById('login').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (password.length < 6) {
+                message.innerHTML = '<div class="error-msg">Пароль должен быть не короче 6 символов</div>';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
+
+            try {
+                await apiPost({ name, grade, login, password });
+                window.location.replace('login.html?registered=1');
+            } catch (err) {
+                message.innerHTML = `<div class="error-msg">❌ ${esc(err.message)}</div>`;
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Создать аккаунт';
+            }
+        });
+    </script>
+</body>
+</html>

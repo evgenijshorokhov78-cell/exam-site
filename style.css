@@ -1,0 +1,828 @@
+/* ============================================================
+   Пробный ЕГЭ — дизайн-система
+   1. Переменные и темы
+   2. Reset & base
+   3. Типографика
+   4. Навбар
+   5. Layout
+   6. Карточки
+   7. Кнопки
+   8. Формы
+   9. Таблицы
+   10. Бейджи
+   11. Экзамены
+   12. Статистика
+   13. Модалки
+   14. Табы
+   15. Toast
+   16. Спиннер
+   17. Утилиты
+   18. Адаптив
+   ============================================================ */
+
+/* ---------- 1. Переменные и темы ---------- */
+:root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8f9fb;
+    --text: #1f2933;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --primary-soft: #eff6ff;
+
+    --success: #10b981;
+    --success-soft: #d1fae5;
+    --success-text: #065f46;
+
+    --warning: #f59e0b;
+    --warning-soft: #fef3c7;
+    --warning-text: #92400e;
+
+    --danger: #ef4444;
+    --danger-soft: #fee2e2;
+    --danger-text: #991b1b;
+
+    --purple: #8b5cf6;
+
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+    --shadow: 0 2px 8px rgba(0,0,0,.06);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,.10);
+
+    --transition: .18s ease;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #273449;
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --border: #334155;
+        --border-strong: #475569;
+
+        --primary-soft: #1e3a5f;
+        --success-soft: #064e3b;
+        --success-text: #6ee7b7;
+        --warning-soft: #78350f;
+        --warning-text: #fcd34d;
+        --danger-soft: #7f1d1d;
+        --danger-text: #fca5a5;
+
+        --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+        --shadow: 0 2px 8px rgba(0,0,0,.35);
+        --shadow-lg: 0 8px 24px rgba(0,0,0,.5);
+    }
+}
+
+html[data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273449;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --border-strong: #475569;
+    --primary-soft: #1e3a5f;
+    --success-soft: #064e3b;
+    --success-text: #6ee7b7;
+    --warning-soft: #78350f;
+    --warning-text: #fcd34d;
+    --danger-soft: #7f1d1d;
+    --danger-text: #fca5a5;
+}
+
+html[data-theme="light"] {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8f9fb;
+    --text: #1f2933;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --primary-soft: #eff6ff;
+    --success-soft: #d1fae5;
+    --success-text: #065f46;
+    --warning-soft: #fef3c7;
+    --warning-text: #92400e;
+    --danger-soft: #fee2e2;
+    --danger-text: #991b1b;
+}
+
+/* ---------- 2. Reset & base ---------- */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    transition: background .3s, color .3s;
+}
+
+button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+img, svg { max-width: 100%; display: block; }
+
+/* ---------- 3. Типографика ---------- */
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    letter-spacing: -.02em;
+}
+
+h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.section-title {
+    margin: 36px 0 16px;
+    font-size: 21px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.text-muted { color: var(--text-muted); }
+.text-small { font-size: 14px; }
+
+/* ---------- 4. Навбар ---------- */
+.navbar {
+    background: var(--surface);
+    color: var(--text);
+    padding: 14px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.navbar .logo {
+    font-size: 19px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+}
+
+.navbar nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.navbar nav a {
+    color: var(--text-muted);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background var(--transition), color var(--transition);
+}
+
+.navbar nav a:hover {
+    background: var(--surface-2);
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.navbar nav a.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.theme-toggle {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition), border-color var(--transition);
+    margin-left: 8px;
+}
+.theme-toggle:hover {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+}
+
+/* ---------- 5. Layout ---------- */
+main {
+    max-width: 1080px;
+    margin: 32px auto;
+    padding: 0 20px;
+}
+
+main.wide { max-width: 1280px; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.grid > .card { margin-bottom: 0; }
+
+/* ---------- 6. Карточки ---------- */
+.card {
+    background: var(--surface);
+    padding: 24px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    transition: box-shadow var(--transition);
+}
+
+.card:hover { box-shadow: var(--shadow); }
+
+.card > h2:first-child,
+.card > h3:first-child { margin-top: 0; }
+
+/* ---------- 7. Кнопки ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--primary);
+    color: white;
+    padding: 10px 22px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+    line-height: 1.2;
+}
+
+.btn:hover {
+    background: var(--primary-hover);
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+}
+
+.btn:active { transform: translateY(0); }
+
+.btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+    background: var(--border);
+    color: var(--text);
+}
+
+.btn-success { background: var(--success); }
+.btn-success:hover { background: #059669; }
+
+.btn-danger { background: var(--danger); }
+.btn-danger:hover { background: #dc2626; }
+
+.btn-sm { padding: 6px 14px; font-size: 14px; }
+
+.btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    transition: background var(--transition);
+}
+.btn-icon:hover { background: var(--surface-2); }
+
+.btn:disabled,
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* ---------- 8. Формы ---------- */
+.auth-container {
+    max-width: 420px;
+    margin: 80px auto;
+    background: var(--surface);
+    padding: 36px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+}
+
+.auth-container h1 {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.auth-container label {
+    display: block;
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.auth-container .links {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.auth-container button[type="submit"] {
+    width: 100%;
+    margin-top: 24px;
+    padding: 12px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background var(--transition);
+}
+.auth-container button[type="submit"]:hover { background: var(--primary-hover); }
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="email"],
+select,
+textarea {
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+label {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.error-msg {
+    color: var(--danger-text);
+    background: var(--danger-soft);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+    font-size: 14px;
+    border-left: 3px solid var(--danger);
+}
+
+.success-msg {
+    color: var(--success-text);
+    background: var(--success-soft);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+    font-size: 14px;
+    border-left: 3px solid var(--success);
+}
+
+/* ---------- 9. Таблицы ---------- */
+.table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--radius-sm);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+}
+
+th, td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+th {
+    background: var(--surface-2);
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+tbody tr { transition: background var(--transition); }
+
+@media (hover: hover) {
+    tbody tr:hover { background: var(--surface-2); }
+}
+
+/* ---------- 10. Бейджи ---------- */
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-green { background: var(--success-soft); color: var(--success-text); }
+.badge-yellow { background: var(--warning-soft); color: var(--warning-text); }
+.badge-red { background: var(--danger-soft); color: var(--danger-text); }
+.badge-blue { background: var(--primary-soft); color: var(--primary); }
+
+/* ---------- 11. Экзамены ---------- */
+.exam-card {
+    background: var(--surface);
+    padding: 22px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow var(--transition), transform var(--transition);
+}
+
+.exam-card:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+}
+
+.exam-card h3 { margin-bottom: 8px; font-size: 18px; }
+
+.exam-card .meta {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.exam-card .actions {
+    margin-top: auto;
+    padding-top: 14px;
+}
+
+.exam-card.finished { border-left-color: var(--text-muted); }
+
+/* ---------- 12. Статистика ---------- */
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+}
+.stat-row:last-child { border-bottom: none; }
+
+.progress-bar {
+    background: var(--border);
+    border-radius: 10px;
+    height: 10px;
+    overflow: hidden;
+    margin-top: 6px;
+}
+
+.progress-bar .fill {
+    background: var(--primary);
+    height: 100%;
+    border-radius: 10px;
+    transition: width .4s ease;
+}
+.fill-green { background: var(--success); }
+.fill-yellow { background: var(--warning); }
+.fill-red { background: var(--danger); }
+
+.kpi-value {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 8px 0;
+}
+.kpi-label { color: var(--text-muted); font-size: 13px; }
+
+.task-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 6px;
+}
+
+.task-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 4px;
+    background: var(--surface-2);
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background var(--transition);
+    border: 1px solid transparent;
+}
+
+.task-cell:hover { background: var(--primary-soft); }
+
+.task-cell input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    margin-bottom: 4px;
+    accent-color: var(--success);
+}
+
+.task-cell.checked {
+    background: var(--success-soft);
+    border-color: var(--success);
+}
+
+.task-cell span { font-weight: 700; color: var(--text-muted); }
+
+/* ---------- 13. Модалки ---------- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+    animation: fade-in .2s ease;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal {
+    background: var(--surface);
+    padding: 28px;
+    border-radius: var(--radius-lg);
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: modal-in .25s ease;
+}
+
+@keyframes modal-in {
+    from { opacity: 0; transform: translateY(10px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal h2 { margin-bottom: 20px; }
+
+.modal .actions {
+    margin-top: 24px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+/* ---------- 14. Табы ---------- */
+.tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    overflow-x: auto;
+}
+
+.tab {
+    padding: 12px 18px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color var(--transition), border-color var(--transition);
+    white-space: nowrap;
+}
+
+.tab:hover { color: var(--primary); }
+
+.tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 600;
+}
+
+/* ---------- 15. Toast ---------- */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.toast {
+    background: var(--surface);
+    color: var(--text);
+    padding: 12px 18px;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    font-size: 14px;
+    border-left: 4px solid var(--primary);
+    max-width: 340px;
+    animation: toast-in .25s ease;
+    pointer-events: auto;
+}
+
+.toast.success { border-left-color: var(--success); }
+.toast.error { border-left-color: var(--danger); }
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.toast.hide { animation: toast-out .2s ease forwards; }
+
+@keyframes toast-out {
+    to { opacity: 0; transform: translateX(20px); }
+}
+
+/* ---------- 16. Спиннер ---------- */
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.spinner {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+.loading-block {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+}
+.loading-block p { margin-top: 16px; font-size: 15px; }
+
+/* ---------- 17. Утилиты ---------- */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+.flex-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.flex-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+
+.btn:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* ---------- 18. Адаптив ---------- */
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 18px;
+    }
+
+    .navbar nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+    }
+
+    .navbar nav a { padding: 6px 10px; font-size: 14px; }
+
+    main { margin: 20px auto; padding: 0 14px; }
+
+    h1 { font-size: 22px; }
+    .section-title { font-size: 18px; margin: 24px 0 12px; }
+
+    .card { padding: 18px; }
+    .auth-container { margin: 40px 16px; padding: 28px 22px; }
+
+    th, td { padding: 10px 8px; font-size: 13px; }
+    th { font-size: 11px; }
+
+    .kpi-value { font-size: 28px; }
+
+    .toast-container { top: 10px; right: 10px; left: 10px; }
+    .toast { max-width: none; }
+}
+
+@media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; }
+    .modal { padding: 20px; }
+    .modal .actions { flex-direction: column-reverse; }
+    .modal .actions .btn { width: 100%; }
+}
+
+@media print {
+    .navbar, .tabs, .btn, .toast-container { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+    body { background: white; color: black; }
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход — Пробный ЕГЭ по информатике</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <h1>💻 Вход</h1>
+        <div id="message"></div>
+
+        <form id="loginForm">
+            <label>Логин
+                <input type="text" id="login" placeholder="Введите логин" autocomplete="username" required>
+            </label>
+            <label>Пароль
+                <input type="password" id="password" placeholder="Введите пароль" autocomplete="current-password" required>
+            </label>
+            <button type="submit" id="submitBtn">Войти</button>
+        </form>
+
+        <p class="links">Нет аккаунта? <a href="register.html">Зарегистрироваться</a></p>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+        const form = document.getElementById('loginForm');
+        const message = document.getElementById('message');
+        const submitBtn = document.getElementById('submitBtn');
+
+        const params = new URLSearchParams(location.search);
+        if (params.get('registered') === '1') {
+            message.innerHTML = '<div class="success-msg">✅ Регистрация успешна! Теперь войдите.</div>';
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            message.innerHTML = '';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Вход...';
+
+            const login = document.getElementById('login').value.trim();
+            const password = document.getElementById('password').value;
+
+            try {
+                const data = await apiGet('checkLogin', { login, password });
+                // Сервер возвращает { success, token, user: { name, grade, login, role } }
+                const userWithToken = { ...data.user, token: data.token };
+                localStorage.setItem('currentUser', JSON.stringify(userWithToken));
+                window.location.replace('dashboard.html');
+            } catch (err) {
+                message.innerHTML = `<div class="error-msg">❌ ${esc(err.message)}</div>`;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Войти';
+            }
+        });
+    </script>
+</body>
+</html>

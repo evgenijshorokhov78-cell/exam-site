@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моя статистика — Пробный ЕГЭ по информатике</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <span class="logo">💻 Пробный ЕГЭ</span>
+        <nav>
+            <a href="dashboard.html">Кабинет</a>
+            <a href="stats.html">Моя статистика</a>
+            <a href="#" id="logoutBtn">Выйти</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Моя статистика</h1>
+
+        <div id="loading" class="loading-block">
+            <div class="spinner"></div>
+            <p>Загрузка данных...</p>
+        </div>
+
+        <div id="content" style="display: none;"></div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const user = requireAuth();
+        if (user) {
+            initThemeToggle();
+            highlightNav();
+            document.getElementById('logoutBtn').addEventListener('click', e => {
+                e.preventDefault();
+                logout();
+            });
+            loadStats();
+        }
+
+        async function loadStats() {
+            const content = document.getElementById('content');
+            const loading = document.getElementById('loading');
+
+            try {
+                const data = await apiGet('getUserResults', { token: user.token });
+
+                loading.style.display = 'none';
+                content.style.display = 'block';
+
+                const results = data.results || [];
+
+                if (!results.length) {
+                    content.innerHTML = `
+                        <div class="card empty-state">
+                            <p style="font-size: 18px;">У вас пока нет результатов.</p>
+                            <p style="margin-top: 8px;">После первого пробного экзамена здесь появится ваша статистика.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const testScores = results.map(r => r.test);
+                const avgTest = (testScores.reduce((a, b) => a + b, 0) / testScores.length).toFixed(1);
+                const bestTest = Math.max(...testScores);
+                const bestResult = results.find(r => r.test === bestTest);
+                const firstTest = results[results.length - 1].test;
+                const lastTest = results[0].test;
+                const growth = lastTest - firstTest;
+                const growthSign = growth >= 0 ? '+' : '';
+
+                const tasksProblems = [];
+                const taskTotal = results.length;
+
+                for (let num = 1; num <= 27; num++) {
+                    let wrongCount = 0, partialCount = 0, topic = '';
+                    results.forEach(r => {
+                        if ((r.wrongTasks || []).includes(num)) wrongCount++;
+                        if ((r.partialTasks || []).includes(num)) partialCount++;
+                        if (r.tasksStats) {
+                            const t = r.tasksStats.find(x => x.num === num);
+                            if (t && t.topic) topic = t.topic;
+                        }
+                    });
+                    if (!topic) topic = `Задание ${num}`;
+                    const failCount = wrongCount + partialCount;
+                    const rate = taskTotal > 0 ? Math.round(failCount * 100 / taskTotal) : 0;
+                    tasksProblems.push({ num, topic, wrongCount, partialCount, total: taskTotal, rate });
+                }
+
+                content.innerHTML = `
+                    <section class="grid">
+                        <div class="card">
+                            <h2>Средний тестовый балл</h2>
+                            <p class="kpi-value" style="color: var(--primary);">${avgTest}</p>
+                            <p class="kpi-label">за ${results.length} экзамен(ов)</p>
+                        </div>
+                        <div class="card">
+                            <h2>Рост за период</h2>
+                            <p class="kpi-value" style="color: ${growth >= 0 ? 'var(--success)' : 'var(--danger)'};">
+                                ${growthSign}${growth}
+                            </p>
+                            <p class="kpi-label">от первого к последнему</p>
+                        </div>
+                        <div class="card">
+                            <h2>Пройдено экзаменов</h2>
+                            <p class="kpi-value" style="color: var(--warning);">${results.length}</p>
+                            <p class="kpi-label">в этом учебном году</p>
+                        </div>
+                        <div class="card">
+                            <h2>Лучший результат</h2>
+                            <p class="kpi-value" style="color: var(--success);">${bestTest}</p>
+                            <p class="kpi-label">${esc(bestResult.exam)}</p>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <h2>Динамика баллов</h2>
+                        <canvas id="progressChart" height="100"></canvas>
+                    </section>
+
+                    <h2 class="section-title">Все результаты</h2>
+
+                    <section class="card">
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Экзамен</th>
+                                        <th>Первичный</th>
+                                        <th>Тестовый</th>
+                                        <th style="width: 120px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${results.map(r => `
+                                        <tr>
+                                            <td>${esc(r.exam)}</td>
+                                            <td>${r.primary} / 29</td>
+                                            <td><strong>${r.test}</strong></td>
+                                            <td>
+                                                <a href="result.html?exam=${encodeURIComponent(r.exam)}"
+                                                   class="btn btn-sm">Разбор</a>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <h2 class="section-title">Сложности при выполнении заданий</h2>
+
+                    <section class="card">
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px;">№</th>
+                                        <th>Тема задания</th>
+                                        <th style="width: 100px;">Ошибок</th>
+                                        <th style="width: 130px;">Процент провала</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${tasksProblems.map(p => `
+                                        <tr>
+                                            <td><strong>${p.num}</strong></td>
+                                            <td>${esc(p.topic)}</td>
+                                            <td>${p.wrongCount + p.partialCount} из ${p.total}</td>
+                                            <td>
+                                                <span class="badge ${p.rate >= 75 ? 'badge-red' : (p.rate >= 50 ? 'badge-yellow' : 'badge-green')}">
+                                                    ${p.rate}%
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                `;
+
+                const chartLabels = results.slice().reverse().map(r => r.exam);
+                const chartValues = results.slice().reverse().map(r => r.test);
+                const ctx = document.getElementById('progressChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: chartLabels,
+                        datasets: [{
+                            label: 'Тестовый балл',
+                            data: chartValues,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59,130,246,.1)',
+                            tension: 0.3,
+                            fill: true,
+                            pointRadius: 6,
+                            pointBackgroundColor: '#3b82f6'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { position: 'bottom' } },
+                        scales: { y: { beginAtZero: false, min: 0, max: 100 } }
+                    }
+                });
+
+            } catch (error) {
+                loading.style.display = 'none';
+                content.style.display = 'block';
+                content.innerHTML = `<div class="card"><p style="color: var(--danger);">Ошибка загрузки: ${esc(error.message)}</p></div>`;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель — Пробный ЕГЭ</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div id="loginScreen" class="auth-container">
+        <h1>🔐 Админ-панель</h1>
+        <div id="loginMessage"></div>
+        <form id="adminLoginForm">
+            <label>Пароль администратора
+                <input type="password" id="adminPassword" placeholder="Введите пароль" autocomplete="current-password" required>
+            </label>
+            <button type="submit" id="adminLoginBtn">Войти</button>
+        </form>
+        <p class="links"><a href="login.html">← Вернуться на сайт</a></p>
+    </div>
+
+    <div id="adminPanel" style="display: none;">
+        <header class="navbar">
+            <span class="logo">💻 Пробный ЕГЭ — Админка</span>
+            <nav>
+                <a href="#" id="adminLogoutBtn">Выйти</a>
+            </nav>
+        </header>
+
+        <main class="wide">
+            <h1>Админ-панель</h1>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="exams">📅 Экзамены</button>
+                <button class="tab" data-tab="signups">👥 Записи</button>
+                <button class="tab" data-tab="results">📊 Результаты</button>
+                <button class="tab" data-tab="users">👤 Ученики</button>
+                <button class="tab" data-tab="pending" id="pendingTab">
+                    ⏳ Заявки
+                    <span id="pendingCount" class="badge badge-red" style="display:none; margin-left:6px;">0</span>
+                </button>
+                <button class="tab" data-tab="stats">📈 Статистика</button>
+            </div>
+
+            <div id="tab-exams">
+                <div class="flex-between" style="margin-bottom: 16px;">
+                    <h2 class="mb-0">Список экзаменов</h2>
+                    <div class="flex-row">
+                        <button class="btn btn-secondary btn-sm" onclick="reloadData()">🔄 Обновить</button>
+                        <button class="btn btn-success btn-sm" onclick="openExamModal()">➕ Создать экзамен</button>
+                    </div>
+                </div>
+                <div id="examsLoading" class="loading-block">
+                    <div class="spinner"></div><p>Загрузка...</p>
+                </div>
+                <div id="examsContent" style="display: none;"></div>
+            </div>
+
+            <div id="tab-signups" style="display: none;">
+                <section class="card">
+                    <label>Выберите экзамен:
+                        <select id="signupExamSelect">
+                            <option value="">— Выберите экзамен —</option>
+                        </select>
+                    </label>
+                </section>
+                <div id="signupsLoading" class="loading-block" style="display: none;">
+                    <div class="spinner"></div><p>Загрузка...</p>
+                </div>
+                <div id="signupsContent"></div>
+            </div>
+
+            <div id="tab-results" style="display: none;">
+                <section class="card">
+                    <label>Выберите экзамен:
+                        <select id="resultsExamSelect">
+                            <option value="">— Выберите экзамен —</option>
+                        </select>
+                    </label>
+                </section>
+                <div id="resultsLoading" class="loading-block" style="display: none;">
+                    <div class="spinner"></div><p>Загрузка...</p>
+                </div>
+                <div id="resultsContent"></div>
+            </div>
+
+            <div id="tab-users" style="display: none;">
+                <div class="flex-between" style="margin-bottom: 12px;">
+                    <h2 class="mb-0">Ученики</h2>
+                    <button class="btn btn-secondary btn-sm" onclick="reloadData()">🔄 Обновить</button>
+                </div>
+                <div id="usersStats" style="margin-bottom: 16px;"></div>
+                <div id="usersLoading" class="loading-block" style="display: none;">
+                    <div class="spinner"></div><p>Загрузка...</p>
+                </div>
+                <div id="usersContent"></div>
+            </div>
+
+            <div id="tab-pending" style="display: none;">
+                <div class="flex-between" style="margin-bottom: 12px;">
+                    <h2 class="mb-0">Заявки на регистрацию</h2>
+                    <button class="btn btn-secondary btn-sm" onclick="reloadData()">🔄 Обновить</button>
+                </div>
+                <div id="pendingLoading" class="loading-block" style="display: none;">
+                    <div class="spinner"></div><p>Загрузка...</p>
+                </div>
+                <div id="pendingContent"></div>
+            </div>
+
+            <div id="tab-stats" style="display: none;">
+                <div class="flex-between" style="margin-bottom: 12px;">
+                    <h2 class="mb-0">Статистика</h2>
+                    <button class="btn btn-secondary btn-sm" onclick="loadGlobalStats()">🔄 Обновить</button>
+                </div>
+
+                <h2 class="section-title" style="margin-top: 0;">🌐 Общая статистика</h2>
+                <div id="globalStatsLoading" class="loading-block">
+                    <div class="spinner"></div><p>Загрузка...</p>
+                </div>
+                <div id="globalStatsContent"></div>
+
+                <h2 class="section-title">📅 Статистика по экзамену</h2>
+                <section class="card">
+                    <label>Выберите экзамен:
+                        <select id="statsExamSelect">
+                            <option value="">— Загрузка... —</option>
+                        </select>
+                    </label>
+                </section>
+                <div id="examStatsLoading" class="loading-block" style="display: none;">
+                    <div class="spinner"></div><p>Загрузка...</p>
+                </div>
+                <div id="examStatsContent"></div>
+
+                <h2 class="section-title">👤 Статистика по ученику</h2>
+                <section class="card">
+                    <label>Выберите ученика:
+                        <select id="statsUserSelect">
+                            <option value="">— Загрузка... —</option>
+                        </select>
+                    </label>
+                </section>
+                <div id="userStatsLoading" class="loading-block" style="display: none;">
+                    <div class="spinner"></div><p>Загрузка...</p>
+                </div>
+                <div id="userStatsContent"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+        const loginScreen = document.getElementById('loginScreen');
+        const adminPanel = document.getElementById('adminPanel');
+        const loginMessage = document.getElementById('loginMessage');
+
+        let adminToken = localStorage.getItem('adminToken') || null;
+        let cacheData = null;
+        let modalEl = null;
+
+        if (adminToken) checkAdminToken();
+
+        async function checkAdminToken() {
+            try {
+                const data = await apiGet('adminGetDashboardData', { token: adminToken }, 8000);
+                cacheData = data;
+                showPanel();
+            } catch (err) {
+                localStorage.removeItem('adminToken');
+                adminToken = null;
+            }
+        }
+
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('adminLoginBtn');
+            const password = document.getElementById('adminPassword').value;
+            btn.disabled = true;
+            btn.textContent = 'Проверка...';
+            loginMessage.innerHTML = '<p style="color: var(--primary);">Проверка...</p>';
+
+            try {
+                const data = await apiGet('adminCheckPassword', { password }, 10000);
+                if (data.token) {
+                    localStorage.setItem('adminToken', data.token);
+                    adminToken = data.token;
+                    await loadAllData();
+                    showPanel();
+                } else {
+                    throw new Error('Неверный пароль');
+                }
+            } catch (err) {
+                loginMessage.innerHTML = `<div class="error-msg">❌ ${esc(err.message)}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Войти';
+            }
+        });
+
+        function showPanel() {
+            loginScreen.style.display = 'none';
+            adminPanel.style.display = 'block';
+            renderExams();
+            renderUsers();
+            renderPending();
+            renderDropdowns();
+        }
+
+        async function loadAllData() {
+            const data = await apiGet('adminGetDashboardData', { token: adminToken }, 15000);
+            cacheData = data;
+            return data;
+        }
+
+        async function reloadData() {
+            const activeTab = document.querySelector('.tab.active');
+            const tabName = activeTab ? activeTab.dataset.tab : 'exams';
+            const loadingIds = { exams: 'examsLoading', users: 'usersLoading', pending: 'pendingLoading' };
+            const el = loadingIds[tabName] ? document.getElementById(loadingIds[tabName]) : null;
+            if (el) el.style.display = 'block';
+
+            try {
+                await loadAllData();
+                renderExams();
+                renderUsers();
+                renderPending();
+                renderDropdowns();
+                fillStatsDropdowns();
+                if (tabName === 'stats') loadGlobalStats();
+                toast('✅ Данные обновлены', 'success', 2000);
+            } catch (err) {
+                toast('❌ Ошибка обновления: ' + err.message, 'error');
+            } finally {
+                if (el) el.style.display = 'none';
+            }
+        }
+
+        document.getElementById('adminLogoutBtn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            try { await fetch(`${API_URL}?action=logout&token=${encodeURIComponent(adminToken)}`); } catch (err) {}
+            localStorage.removeItem('adminToken');
+            location.reload();
+        });
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const tabName = tab.dataset.tab;
+                document.querySelectorAll('[id^="tab-"]').forEach(div => div.style.display = 'none');
+                document.getElementById('tab-' + tabName).style.display = 'block';
+
+                if (tabName === 'signups' || tabName === 'results') renderDropdowns();
+                if (tabName === 'stats') initStats();
+            });
+        });
+
+        function renderExams() {
+            const loading = document.getElementById('examsLoading');
+            const content = document.getElementById('examsContent');
+            loading.style.display = 'none';
+            content.style.display = 'block';
+
+            if (!cacheData || !cacheData.exams || !cacheData.exams.length) {
+                content.innerHTML = `<div class="card empty-state">Экзаменов пока нет. Создайте первый!</div>`;
+                return;
+            }
+
+            content.innerHTML = `
+                <section class="card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Название</th><th>Дата</th><th>Время</th>
+                                    <th>Длительность</th><th>Статус</th><th>Запись</th>
+                                    <th style="width: 90px;">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${cacheData.exams.map(exam => `
+                                    <tr>
+                                        <td><strong>${esc(exam.title)}</strong></td>
+                                        <td>${esc(exam.date)}</td>
+                                        <td>${esc(exam.time)}</td>
+                                        <td>${esc(exam.duration)}</td>
+                                        <td>${esc(exam.status)}</td>
+                                        <td>${exam.daysBeforeClose !== "" && exam.daysBeforeClose !== undefined
+                                            ? esc(exam.daysBeforeClose) + " дн." : "—"}</td>
+                                        <td style="white-space: nowrap;">
+                                            <button class="btn-icon" data-edit='${esc(JSON.stringify(exam))}' title="Редактировать">✏️</button>
+                                            <button class="btn-icon" data-delete="${esc(exam.title)}" title="Удалить">🗑</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            `;
+
+            content.querySelectorAll('[data-edit]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    try {
+                        const exam = JSON.parse(btn.dataset.edit);
+                        openExamModal(exam.title, exam.date, exam.time, exam.duration, exam.status, exam.daysBeforeClose);
+                    } catch (e) { toast('Ошибка данных экзамена', 'error'); }
+                });
+            });
+            content.querySelectorAll('[data-delete]').forEach(btn => {
+                btn.addEventListener('click', () => deleteExam(btn.dataset.delete));
+            });
+        }
+
+        function renderUsers() {
+            const loading = document.getElementById('usersLoading');
+            const content = document.getElementById('usersContent');
+            const stats = document.getElementById('usersStats');
+            loading.style.display = 'none';
+
+            if (!cacheData || !cacheData.users || !cacheData.users.length) {
+                content.innerHTML = `<div class="card empty-state">Пока нет зарегистрированных учеников.</div>`;
+                stats.innerHTML = '';
+                return;
+            }
+
+            const gradesHtml = Object.entries(cacheData.byGrade || {})
+                .sort((a, b) => a[0].localeCompare(b[0]))
+                .map(([grade, count]) => `<span class="badge badge-blue" style="margin-right:6px; margin-bottom:6px;">${esc(grade)}: ${count}</span>`)
+                .join('');
+
+            stats.innerHTML = `
+                <section class="card">
+                    <h2 class="mt-0">Всего учеников: ${cacheData.usersCount || cacheData.users.length}</h2>
+                    <div style="margin-top: 10px;">${gradesHtml}</div>
+                </section>
+            `;
+
+            content.innerHTML = `
+                <section class="card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;">№</th><th>ФИО</th><th>Класс</th>
+                                    <th>Записи</th><th>Результаты</th><th style="width: 110px;">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${cacheData.users.map((u, i) => `
+                                    <tr>
+                                        <td>${i + 1}</td>
+                                        <td><strong>${esc(u.name)}</strong></td>
+                                        <td>${esc(u.grade || '—')}</td>
+                                        <td>${u.signups}</td>
+                                        <td>${u.results}</td>
+                                        <td>
+                                            <button class="btn-icon" data-del-user="${esc(u.login)}" data-del-name="${esc(u.name)}" title="Удалить">🗑 Удалить</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            `;
+
+            content.querySelectorAll('[data-del-user]').forEach(btn => {
+                btn.addEventListener('click', () => adminDeleteUser(btn.dataset.delUser, btn.dataset.delName));
+            });
+        }
+
+        function renderPending() {
+            const loading = document.getElementById('pendingLoading');
+            const content = document.getElementById('pendingContent');
+            loading.style.display = 'none';
+
+            const badge = document.getElementById('pendingCount');
+            const count = cacheData ? (cacheData.pendingCount || 0) : 0;
+
+            if (count > 0) { badge.textContent = count; badge.style.display = 'inline-block'; }
+            else { badge.style.display = 'none'; }
+
+            if (!cacheData || !cacheData.pending || !cacheData.pending.length) {
+                content.innerHTML = `<div class="card empty-state">Нет новых заявок.</div>`;
+                return;
+            }
+
+            content.innerHTML = `
+                <section class="card">
+                    <h2 class="mt-0">Ожидают одобрения: ${cacheData.pending.length}</h2>
+                    <div class="table-wrap">
+                        <table style="margin-top: 12px;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;">№</th><th>ФИО</th><th>Класс</th>
+                                    <th>Дата регистрации</th><th style="width: 220px;">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${cacheData.pending.map((u, i) => `
+                                    <tr>
+                                        <td>${i + 1}</td>
+                                        <td><strong>${esc(u.name)}</strong></td>
+                                        <td>${esc(u.grade)}</td>
+                                        <td>${esc(u.registeredAt)}</td>
+                                        <td style="white-space: nowrap;">
+                                            <button class="btn btn-success btn-sm" data-approve="${esc(u.login)}" data-name="${esc(u.name)}">✅ Одобрить</button>
+                                            <button class="btn btn-danger btn-sm" data-reject="${esc(u.login)}" data-name="${esc(u.name)}">❌ Отклонить</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            `;
+
+            content.querySelectorAll('[data-approve]').forEach(btn => {
+                btn.addEventListener('click', () => approveUser(btn.dataset.approve, btn.dataset.name));
+            });
+            content.querySelectorAll('[data-reject]').forEach(btn => {
+                btn.addEventListener('click', () => rejectUser(btn.dataset.reject, btn.dataset.name));
+            });
+        }
+
+        function renderDropdowns() {
+            if (!cacheData || !cacheData.exams) return;
+            const options = '<option value="">— Выберите экзамен —</option>' +
+                cacheData.exams.map(e => `<option value="${esc(e.title)}">${esc(e.title)} (${esc(e.status)})</option>`).join('');
+            const a = document.getElementById('signupExamSelect');
+            const b = document.getElementById('resultsExamSelect');
+            if (a) a.innerHTML = options;
+            if (b) b.innerHTML = options;
+        }
+
+        function openExamModal(oldTitle, date, time, duration, status, daysBeforeClose) {
+            const isEdit = !!oldTitle;
+            modalEl = document.createElement('div');
+            modalEl.className = 'modal-overlay';
+            modalEl.innerHTML = `
+                <div class="modal">
+                    <h2>${isEdit ? 'Редактировать' : 'Создать'} экзамен</h2>
+                    <label>Название
+                        <input type="text" id="mTitle" value="${esc(oldTitle || '')}" placeholder="Пробный ЕГЭ №1">
+                    </label>
+                    <label>Дата
+                        <input type="text" id="mDate" value="${esc(date || '')}" placeholder="24.10.2026">
+                    </label>
+                    <label>Время
+                        <input type="text" id="mTime" value="${esc(time || '10:00')}" placeholder="10:00">
+                    </label>
+                    <label>Длительность
+                        <input type="text" id="mDuration" value="${esc(duration || '3 часа 55 минут')}">
+                    </label>
+                    <label>Статус
+                        <select id="mStatus">
+                            <option value="предстоящий" ${status === 'предстоящий' ? 'selected' : ''}>предстоящий</option>
+                            <option value="прошедший" ${status === 'прошедший' ? 'selected' : ''}>прошедший</option>
+                        </select>
+                    </label>
+                    <label>Дней до закрытия записи
+                        <input type="number" id="mDaysBeforeClose" min="0" placeholder="Пусто = без ограничений"
+                               value="${daysBeforeClose !== undefined && daysBeforeClose !== '' && daysBeforeClose !== 'undefined' ? esc(daysBeforeClose) : ''}">
+                    </label>
+                    <div class="actions">
+                        <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+                        <button class="btn btn-success" id="mSaveBtn">💾 Сохранить</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modalEl);
+
+            document.getElementById('mSaveBtn').addEventListener('click', () => saveExam(isEdit ? oldTitle : null));
+            modalEl.addEventListener('click', e => { if (e.target === modalEl) closeModal(); });
+        }
+
+        function closeModal() {
+            if (modalEl) { modalEl.remove(); modalEl = null; }
+        }
+
+        async function saveExam(oldTitle) {
+            const btn = document.getElementById('mSaveBtn');
+            const title = document.getElementById('mTitle').value.trim();
+            const date = document.getElementById('mDate').value.trim();
+            const time = document.getElementById('mTime').value.trim();
+            const duration = document.getElementById('mDuration').value.trim();
+            const status = document.getElementById('mStatus').value;
+            const daysBeforeClose = document.getElementById('mDaysBeforeClose').value.trim();
+
+            if (!title || !date) { toast('Название и дата обязательны', 'error'); return; }
+
+            btn.disabled = true;
+            btn.textContent = 'Сохранение...';
+
+            try {
+                if (oldTitle) {
+                    await apiGet('adminUpdateExam', {
+                        token: adminToken, oldTitle, title, date, time, duration, status, daysBeforeClose
+                    });
+                } else {
+                    await apiGet('adminCreateExam', {
+                        token: adminToken, title, date, time, duration, status, daysBeforeClose
+                    });
+                }
+                closeModal();
+                await reloadData();
+                toast('✅ Экзамен сохранён', 'success');
+            } catch (err) {
+                toast('❌ ' + err.message, 'error');
+                btn.disabled = false;
+                btn.textContent = '💾 Сохранить';
+            }
+        }
+
+        async function deleteExam(title) {
+            if (!confirm(`Удалить экзамен "${title}"?`)) return;
+            try {
+                await apiGet('adminDeleteExam', { token: adminToken, title });
+                toast('✅ Экзамен удалён', 'success');
+                await reloadData();
+            } catch (err) {
+                toast('❌ ' + err.message, 'error');
+            }
+        }
+
+        document.getElementById('signupExamSelect').addEventListener('change', async (e) => {
+            const examTitle = e.target.value;
+            const content = document.getElementById('signupsContent');
+            const loading = document.getElementById('signupsLoading');
+            if (!examTitle) { content.innerHTML = ''; return; }
+            loading.style.display = 'block';
+            content.innerHTML = '';
+
+            try {
+                const data = await apiGet('adminGetSignupsForExam', { token: adminToken, exam: examTitle }, 12000);
+                loading.style.display = 'none';
+
+                if (!data.signups.length) {
+                    content.innerHTML = `<div class="card empty-state">На этот экзамен пока никто не записался.</div>`;
+                    return;
+                }
+
+                content.innerHTML = `
+                    <section class="card">
+                        <h2 class="mt-0">Записавшихся: ${data.count}</h2>
+                        <div class="table-wrap">
+                            <table style="margin-top: 12px;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40px;">№</th><th>ФИО</th><th>Класс</th>
+                                        <th>Дата записи</th><th style="width: 110px;">Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.signups.map((s, i) => `
+                                        <tr>
+                                            <td>${i + 1}</td>
+                                            <td><strong>${esc(s.name)}</strong></td>
+                                            <td>${esc(s.grade)}</td>
+                                            <td>${esc(s.signedAt)}</td>
+                                            <td>
+                                                <button class="btn-icon" data-cancel-login="${esc(s.login)}" title="Отменить">❌ Отменить</button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                `;
+
+                content.querySelectorAll('[data-cancel-login]').forEach(btn => {
+                    btn.addEventListener('click', () => adminCancelSignup(btn.dataset.cancelLogin, examTitle));
+                });
+            } catch (err) {
+                loading.style.display = 'none';
+                content.innerHTML = `<div class="card"><p style="color: var(--danger);">Ошибка: ${esc(err.message)}</p></div>`;
+            }
+        });
+
+        async function adminCancelSignup(login, examTitle) {
+            if (!confirm(`Отменить запись ученика "${login}"?`)) return;
+            try {
+                await apiGet('adminCancelSignup', { token: adminToken, login, exam: examTitle }, 12000);
+                toast('Запись отменена', 'success');
+                document.getElementById('signupExamSelect').dispatchEvent(new Event('change'));
+            } catch (err) {
+                toast('❌ ' + err.message, 'error');
+            }
+        }
+
+        document.getElementById('resultsExamSelect').addEventListener('change', async (e) => {
+            const examTitle = e.target.value;
+            const content = document.getElementById('resultsContent');
+            const loading = document.getElementById('resultsLoading');
+            if (!examTitle) { content.innerHTML = ''; return; }
+            loading.style.display = 'block';
+            content.innerHTML = '';
+
+            try {
+                const data = await apiGet('adminGetResultsData', { token: adminToken, exam: examTitle }, 15000);
+                loading.style.display = 'none';
+
+                if (!data.students.length) {
+                    content.innerHTML = `<div class="card empty-state">На этот экзамен никто не записался.</div>`;
+                    return;
+                }
+
+                let html = `<form id="resultsForm">`;
+                data.students.forEach(student => {
+                    html += `
+                        <section class="card">
+                            <div class="flex-between">
+                                <div>
+                                    <h3 class="mt-0">${esc(student.name)}</h3>
+                                    <p class="text-muted text-small">
+                                        ${esc(student.grade)}
+                                        ${student.hasResult ? ' · <span style="color: var(--success);">✓ результат сохранён</span>' : ''}
+                                    </p>
+                                </div>
+                                <label style="display: flex; align-items: center; gap: 8px; background: var(--primary-soft); padding: 8px 14px; border-radius: 8px; border: 1px solid var(--primary); margin: 0;">
+                                    <strong style="font-size: 14px;">№ варианта:</strong>
+                                    <input type="text" data-variant="${esc(student.login)}" value="${esc(student.variant || '')}"
+                                           placeholder="—" style="width: 60px; padding: 6px 10px; text-align: center; margin: 0;">
+                                </label>
+                            </div>
+                            <p class="text-small text-muted" style="margin: 12px 0 6px;"><strong>Задания 1–25</strong> (галочка = решено):</p>
+                            <div class="task-grid">
+                                ${Array.from({length: 25}, (_, i) => {
+                                    const num = i + 1;
+                                    const checked = student.scores[num] ? 'checked' : '';
+                                    return `
+                                        <label class="task-cell ${checked ? 'checked' : ''}">
+                                            <input type="checkbox" data-task="${num}" data-login="${esc(student.login)}" ${checked}>
+                                            <span>${num}</span>
+                                        </label>
+                                    `;
+                                }).join('')}
+                            </div>
+                            <p class="text-small text-muted" style="margin: 14px 0 6px;"><strong>Задания 26 и 27</strong> (0–2 балла):</p>
+                            <div class="flex-row">
+                                ${[26, 27].map(num => {
+                                    const val = student.scores[num] || 0;
+                                    return `
+                                        <label style="display: flex; align-items: center; gap: 8px; background: var(--warning-soft); padding: 8px 14px; border-radius: 8px; border: 1px solid var(--warning); margin: 0;">
+                                            <strong>№ ${num}:</strong>
+                                            <select data-task="${num}" data-login="${esc(student.login)}" style="width: 70px; margin: 0;">
+                                                <option value="0" ${val === 0 ? 'selected' : ''}>0</option>
+                                                <option value="1" ${val === 1 ? 'selected' : ''}>1</option>
+                                                <option value="2" ${val === 2 ? 'selected' : ''}>2</option>
+                                            </select>
+                                        </label>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </section>
+                    `;
+                });
+                html += `
+                    <div style="margin-bottom: 40px;">
+                        <button type="button" class="btn btn-success" id="saveResultsBtn" style="font-size: 16px; padding: 14px 32px;">
+                            💾 Сохранить все результаты
+                        </button>
+                    </div>
+                </form>`;
+                content.innerHTML = html;
+
+                document.querySelectorAll('.task-cell input[type="checkbox"]').forEach(cb => {
+                    cb.addEventListener('change', () => cb.closest('.task-cell').classList.toggle('checked', cb.checked));
+                });
+
+                document.getElementById('saveResultsBtn').addEventListener('click', () => saveAllResults(examTitle));
+            } catch (err) {
+                loading.style.display = 'none';
+                content.innerHTML = `<div class="card"><p style="color: var(--danger);">Ошибка: ${esc(err.message)}</p></div>`;
+            }
+        });
+
+        async function saveAllResults(examTitle) {
+            const btn = document.getElementById('saveResultsBtn');
+            const form = document.getElementById('resultsForm');
+            const studentsMap = {};
+            const variantsMap = {};
+
+            form.querySelectorAll('input[type="checkbox"][data-task]').forEach(cb => {
+                const login = cb.getAttribute('data-login');
+                const task = parseInt(cb.getAttribute('data-task'));
+                if (!studentsMap[login]) studentsMap[login] = {};
+                if (cb.checked) studentsMap[login][task] = 1;
+            });
+
+            form.querySelectorAll('select[data-task]').forEach(sel => {
+                const login = sel.getAttribute('data-login');
+                const task = parseInt(sel.getAttribute('data-task'));
+                if (!studentsMap[login]) studentsMap[login] = {};
+                studentsMap[login][task] = parseInt(sel.value);
+            });
+
+            form.querySelectorAll('input[data-variant]').forEach(inp => {
+                const login = inp.getAttribute('data-variant');
+                variantsMap[login] = inp.value.trim();
+            });
+
+            btn.disabled = true;
+            btn.textContent = '💾 Сохранение...';
+
+            try {
+                const data = await apiGet('adminGetResultsData', { token: adminToken, exam: examTitle }, 15000);
+                const studentsWithScores = data.students.map(s => ({
+                    login: s.login, name: s.name, grade: s.grade,
+                    scores: studentsMap[s.login] || {},
+                    variant: variantsMap[s.login] || ""
+                }));
+
+                const result = await apiPost({
+                    action: 'adminSaveResults', token: adminToken,
+                    examTitle, students: studentsWithScores
+                });
+
+                toast(`✅ Сохранено: новых ${result.saved}, обновлено ${result.updated}`, 'success');
+                document.getElementById('resultsExamSelect').dispatchEvent(new Event('change'));
+            } catch (err) {
+                toast('❌ ' + err.message, 'error');
+                btn.disabled = false;
+                btn.textContent = '💾 Сохранить все результаты';
+            }
+        }
+
+        async function adminDeleteUser(login, name) {
+            if (!confirm(`Удалить ученика "${name}"?\n\nБудут удалены ВСЕ его записи и результаты.`)) return;
+            try {
+                const data = await apiGet('adminDeleteUser', { token: adminToken, login });
+                toast(`✅ Ученик "${data.deletedName}" удалён`, 'success');
+                await reloadData();
+            } catch (err) {
+                toast('❌ ' + err.message, 'error');
+            }
+        }
+
+        async function approveUser(login, name) {
+            if (!confirm(`Одобрить заявку ученика "${name}"?`)) return;
+            try {
+                const data = await apiGet('adminApproveUser', { token: adminToken, login }, 12000);
+                toast(`✅ Ученик "${data.name}" одобрен`, 'success');
+                await reloadData();
+            } catch (err) {
+                toast('❌ ' + err.message, 'error');
+            }
+        }
+
+        async function rejectUser(login, name) {
+            if (!confirm(`Отклонить заявку ученика "${name}"?\n\nУченик будет УДАЛЁН из системы.`)) return;
+            try {
+                const data = await apiGet('adminRejectUser', { token: adminToken, login }, 12000);
+                toast(`❌ Ученик "${data.deletedName}" отклонён`, 'success');
+                await reloadData();
+            } catch (err) {
+                toast('❌ ' + err.message, 'error');
+            }
+        }
+
+        let statsInitialized = false;
+
+        function initStats() {
+            fillStatsDropdowns();
+            if (!statsInitialized) {
+                statsInitialized = true;
+                loadGlobalStats();
+            }
+        }
+
+        function fillStatsDropdowns() {
+            if (!cacheData) return;
+            const examSelect = document.getElementById('statsExamSelect');
+            const userSelect = document.getElementById('statsUserSelect');
+
+            if (examSelect && cacheData.exams) {
+                examSelect.innerHTML = '<option value="">— Выберите экзамен —</option>' +
+                    cacheData.exams.map(e => `<option value="${esc(e.title)}">${esc(e.title)} (${esc(e.status)})</option>`).join('');
+            }
+            if (userSelect && cacheData.users) {
+                userSelect.innerHTML = '<option value="">— Выберите ученика —</option>' +
+                    cacheData.users.map(u => `<option value="${esc(u.login)}">${esc(u.name)} (${esc(u.grade)})</option>`).join('');
+            }
+        }
+
+        async function loadGlobalStats() {
+            const loading = document.getElementById('globalStatsLoading');
+            const content = document.getElementById('globalStatsContent');
+            loading.style.display = 'block';
+            content.innerHTML = '';
+
+            try {
+                const data = await apiGet('adminGetGlobalStats', { token: adminToken }, 15000);
+                loading.style.display = 'none';
+
+                const gradesHtml = Object.entries(data.byGrade || {})
+                    .sort((a, b) => a[0].localeCompare(b[0]))
+                    .map(([grade, count]) => `<span class="badge badge-blue" style="margin-right:6px; margin-bottom:6px;">${esc(grade)}: ${count}</span>`)
+                    .join('');
+
+                content.innerHTML = `
+                    <section class="grid">
+                        <div class="card">
+                            <h3>👥 Учеников</h3>
+                            <p class="kpi-value" style="color: var(--primary);">${data.studentsCount}</p>
+                            <div class="text-small">${gradesHtml}</div>
+                        </div>
+                        <div class="card">
+                            <h3>📅 Экзаменов</h3>
+                            <p class="kpi-value" style="color: var(--success);">${data.examsTotal}</p>
+                            <p class="kpi-label">Прошло: ${data.examsPast}<br>Предстоит: ${data.examsFuture}</p>
+                        </div>
+                        <div class="card">
+                            <h3>📝 Записей</h3>
+                            <p class="kpi-value" style="color: var(--warning);">${data.signupsTotal}</p>
+                            <p class="kpi-label">на экзамены</p>
+                        </div>
+                        <div class="card">
+                            <h3>📊 Внесено результатов</h3>
+                            <p class="kpi-value" style="color: var(--purple);">${data.resultsCount}</p>
+                            <p class="kpi-label">Средний тестовый: <strong>${data.avgTest}</strong></p>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <h3>🏆 Топ-5 учеников</h3>
+                        ${data.topStudents.length > 0 ? `
+                            <div class="table-wrap">
+                                <table style="margin-top: 12px;">
+                                    <thead><tr><th style="width: 40px;">#</th><th>ФИО</th><th>Средний балл</th><th>Экзаменов</th></tr></thead>
+                                    <tbody>
+                                        ${data.topStudents.map((s, i) => `
+                                            <tr>
+                                                <td>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1)}</td>
+                                                <td><strong>${esc(s.name)}</strong></td>
+                                                <td><span class="badge badge-green">${s.avg}</span></td>
+                                                <td>${s.count}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : '<p class="text-muted">Пока нет результатов.</p>'}
+                    </section>
+
+                    <section class="card">
+                        <h3>⚠️ Самые сложные задания</h3>
+                        ${data.hardestTasks.length > 0 ? `
+                            <div class="table-wrap">
+                                <table style="margin-top: 12px;">
+                                    <thead><tr><th style="width: 50px;">№</th><th>Тема</th><th style="width: 120px;">Не решили</th><th style="width: 130px;">% провала</th></tr></thead>
+                                    <tbody>
+                                        ${data.hardestTasks.map(t => `
+                                            <tr>
+                                                <td><strong>${t.num}</strong></td>
+                                                <td>${esc(t.topic)}</td>
+                                                <td>${t.notSolved} из ${t.total}</td>
+                                                <td><span class="badge ${t.failRate >= 75 ? 'badge-red' : (t.failRate >= 50 ? 'badge-yellow' : 'badge-green')}">${t.failRate}%</span></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : '<p class="text-muted">Пока нет данных.</p>'}
+                    </section>
+                `;
+            } catch (err) {
+                loading.style.display = 'none';
+                content.innerHTML = `<div class="card"><p style="color: var(--danger);">Ошибка: ${esc(err.message)}</p></div>`;
+            }
+        }
+
+        document.getElementById('statsExamSelect').addEventListener('change', async (e) => {
+            const examTitle = e.target.value;
+            const content = document.getElementById('examStatsContent');
+            const loading = document.getElementById('examStatsLoading');
+            if (!examTitle) { content.innerHTML = ''; return; }
+            loading.style.display = 'block';
+            content.innerHTML = '';
+
+            try {
+                const data = await apiGet('adminGetExamStats', { token: adminToken, exam: examTitle }, 15000);
+                loading.style.display = 'none';
+
+                content.innerHTML = `
+                    <section class="grid">
+                        <div class="card">
+                            <h3>📝 Записалось</h3>
+                            <p class="kpi-value" style="color: var(--primary);">${data.signedCount}</p>
+                        </div>
+                        <div class="card">
+                            <h3>✅ Сдало</h3>
+                            <p class="kpi-value" style="color: var(--success);">${data.passedCount}</p>
+                        </div>
+                        <div class="card">
+                            <h3>📈 Средний балл</h3>
+                            <p class="kpi-value" style="color: var(--warning);">${data.avgTest}</p>
+                            <p class="kpi-label">первичный: ${data.avgPrimary}</p>
+                        </div>
+                        <div class="card">
+                            <h3>🏆 Лучший / Худший</h3>
+                            ${data.best ? `<p style="margin: 8px 0;"><strong>${esc(data.best.name)}</strong> — ${data.best.test}</p>` : ''}
+                            ${data.worst ? `<p style="color: var(--danger);"><strong>${esc(data.worst.name)}</strong> — ${data.worst.test}</p>` : ''}
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <h3>🏆 Рейтинг учеников</h3>
+                        ${data.results.length > 0 ? `
+                            <div class="table-wrap">
+                                <table style="margin-top: 12px;">
+                                    <thead><tr><th style="width: 60px;">Место</th><th>ФИО</th><th>Класс</th><th>Первичный</th><th>Тестовый</th></tr></thead>
+                                    <tbody>
+                                        ${data.results.map((r, i) => `
+                                            <tr>
+                                                <td>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1)}</td>
+                                                <td><strong>${esc(r.name)}</strong></td>
+                                                <td>${esc(r.grade || '—')}</td>
+                                                <td>${r.primary} / 29</td>
+                                                <td><span class="badge ${r.test >= 75 ? 'badge-green' : (r.test >= 50 ? 'badge-yellow' : 'badge-red')}">${r.test}</span></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : '<p class="text-muted">Пока нет результатов по этому экзамену.</p>'}
+                    </section>
+
+                    ${data.hardestTasks.length > 0 ? `
+                        <section class="card">
+                            <h3>⚠️ Сложные задания</h3>
+                            <div class="table-wrap">
+                                <table style="margin-top: 12px;">
+                                    <thead><tr><th style="width: 50px;">№</th><th>Тема</th><th style="width: 120px;">Не решили</th><th style="width: 130px;">% провала</th></tr></thead>
+                                    <tbody>
+                                        ${data.hardestTasks.map(t => `
+                                            <tr>
+                                                <td><strong>${t.num}</strong></td>
+                                                <td>${esc(t.topic)}</td>
+                                                <td>${t.notSolved} из ${t.total}</td>
+                                                <td><span class="badge ${t.failRate >= 75 ? 'badge-red' : (t.failRate >= 50 ? 'badge-yellow' : 'badge-green')}">${t.failRate}%</span></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    ` : ''}
+                `;
+            } catch (err) {
+                loading.style.display = 'none';
+                content.innerHTML = `<div class="card"><p style="color: var(--danger);">Ошибка: ${esc(err.message)}</p></div>`;
+            }
+        });
+
+        document.getElementById('statsUserSelect').addEventListener('change', async (e) => {
+            const login = e.target.value;
+            const content = document.getElementById('userStatsContent');
+            const loading = document.getElementById('userStatsLoading');
+            if (!login) { content.innerHTML = ''; return; }
+            loading.style.display = 'block';
+            content.innerHTML = '';
+
+            try {
+                const data = await apiGet('adminGetUserStats', { token: adminToken, login }, 15000);
+                loading.style.display = 'none';
+
+                const growthColor = data.growth >= 0 ? 'var(--success)' : 'var(--danger)';
+                const growthSign = data.growth > 0 ? '+' : '';
+
+                content.innerHTML = `
+                    <section class="card">
+                        <h3 class="mt-0">👤 ${esc(data.student.name)}</h3>
+                        <p class="text-muted text-small" style="margin-top: 4px;">
+                            Класс: ${esc(data.student.grade || '—')} · Логин: ${esc(data.student.login)}
+                        </p>
+                    </section>
+
+                    <section class="grid">
+                        <div class="card">
+                            <h3>📊 Экзаменов</h3>
+                            <p class="kpi-value" style="color: var(--primary);">${data.resultsCount}</p>
+                        </div>
+                        <div class="card">
+                            <h3>📈 Средний балл</h3>
+                            <p class="kpi-value" style="color: var(--warning);">${data.avgTest}</p>
+                        </div>
+                        <div class="card">
+                            <h3>📉 Прогресс</h3>
+                            <p class="kpi-value" style="color: ${growthColor};">${growthSign}${data.growth}</p>
+                            <p class="kpi-label">от первого к последнему</p>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <h3>📋 Все результаты</h3>
+                        ${data.results.length > 0 ? `
+                            <div class="table-wrap">
+                                <table style="margin-top: 12px;">
+                                    <thead><tr><th>Экзамен</th><th>Первичный</th><th>Тестовый</th></tr></thead>
+                                    <tbody>
+                                        ${data.results.map(r => `
+                                            <tr>
+                                                <td><strong>${esc(r.exam)}</strong></td>
+                                                <td>${r.primary} / 29</td>
+                                                <td><span class="badge ${r.test >= 75 ? 'badge-green' : (r.test >= 50 ? 'badge-yellow' : 'badge-red')}">${r.test}</span></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : '<p class="text-muted">У ученика пока нет результатов.</p>'}
+                    </section>
+
+                    ${data.problems.length > 0 ? `
+                        <section class="card">
+                            <h3>⚠️ Проблемные задания</h3>
+                            <div class="table-wrap">
+                                <table style="margin-top: 12px;">
+                                    <thead><tr><th style="width: 50px;">№</th><th>Тема</th><th style="width: 120px;">Не решил</th><th style="width: 130px;">% провала</th></tr></thead>
+                                    <tbody>
+                                        ${data.problems.map(p => `
+                                            <tr>
+                                                <td><strong>${p.num}</strong></td>
+                                                <td>${esc(p.topic)}</td>
+                                                <td>${p.notSolved} из ${p.total}</td>
+                                                <td><span class="badge ${p.failRate >= 75 ? 'badge-red' : (p.failRate >= 50 ? 'badge-yellow' : 'badge-green')}">${p.failRate}%</span></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    ` : ''}
+                `;
+            } catch (err) {
+                loading.style.display = 'none';
+                content.innerHTML = `<div class="card"><p style="color: var(--danger);">Ошибка: ${esc(err.message)}</p></div>`;
+            }
+        });
+    </script>
+</body>
+</html>

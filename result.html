@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Разбор экзамена — Пробный ЕГЭ по информатике</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <span class="logo">💻 Пробный ЕГЭ</span>
+        <nav>
+            <a href="dashboard.html">Кабинет</a>
+            <a href="stats.html">Моя статистика</a>
+            <a href="#" id="logoutBtn">Выйти</a>
+        </nav>
+    </header>
+
+    <main>
+        <a href="stats.html">← К моей статистике</a>
+
+        <h1 id="examTitle" style="margin-top: 16px;">Загрузка...</h1>
+
+        <div id="loading" class="loading-block">
+            <div class="spinner"></div>
+            <p>Загрузка данных...</p>
+        </div>
+
+        <div id="content" style="display: none;"></div>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const user = requireAuth();
+        if (user) {
+            initThemeToggle();
+            document.getElementById('logoutBtn').addEventListener('click', e => {
+                e.preventDefault();
+                logout();
+            });
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const examName = urlParams.get('exam');
+        if (!examName) window.location.replace('stats.html');
+
+        if (examName) {
+            document.getElementById('examTitle').textContent = examName;
+            loadResult();
+        }
+
+        async function loadResult() {
+            const content = document.getElementById('content');
+            const loading = document.getElementById('loading');
+
+            try {
+                const data = await apiGet('getUserResults', { token: user.token });
+
+                loading.style.display = 'none';
+                content.style.display = 'block';
+
+                const result = (data.results || []).find(r => r.exam === examName);
+                if (!result) {
+                    content.innerHTML = `
+                        <div class="card empty-state">
+                            <p style="font-size: 18px;">Результат по этому экзамену не найден.</p>
+                            <p style="margin-top: 8px;">Возможно, экзамен был удалён учителем.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const tasks = result.tasksStats || [];
+                if (!tasks.length) {
+                    content.innerHTML = `<div class="card empty-state">Нет данных по заданиям.</div>`;
+                    return;
+                }
+
+                let solved = 0, partial = 0, wrong = 0;
+                tasks.forEach(t => {
+                    if (t.score === t.max) solved++;
+                    else if (t.score > 0) partial++;
+                    else wrong++;
+                });
+
+                content.innerHTML = `
+                    <section class="card">
+                        <h2>Итог</h2>
+                        <p class="kpi-value" style="color: var(--primary);">
+                            ${result.test} <span style="font-size: 20px; color: var(--text-muted);">/ 100</span>
+                        </p>
+                        <p class="text-muted" style="margin-top: 4px;">
+                            первичный балл: <strong>${result.primary} / 29</strong>
+                        </p>
+
+                        <div style="margin-top: 20px;">
+                            <div class="stat-row"><span>✅ Решено полностью</span><strong>${solved} из 27</strong></div>
+                            <div class="stat-row"><span>⚠️ Частично решено</span><strong>${partial} из 27</strong></div>
+                            <div class="stat-row"><span>❌ Не решено</span><strong>${wrong} из 27</strong></div>
+                        </div>
+                    </section>
+
+                    <h2 class="section-title">Результат по заданиям</h2>
+
+                    <section class="card">
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px;">№</th>
+                                        <th>Тема задания</th>
+                                        <th style="width: 100px;">Балл</th>
+                                        <th style="width: 130px;">Статус</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${tasks.map(t => {
+                                        let badgeClass, badgeText;
+                                        if (t.score === t.max) { badgeClass = 'badge-green'; badgeText = 'Решено'; }
+                                        else if (t.score > 0) { badgeClass = 'badge-yellow'; badgeText = 'Частично'; }
+                                        else { badgeClass = 'badge-red'; badgeText = 'Не решено'; }
+                                        return `
+                                            <tr>
+                                                <td><strong>${t.num}</strong></td>
+                                                <td>${esc(t.topic)}</td>
+                                                <td>${t.score} / ${t.max}</td>
+                                                <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    ${wrong + partial > 0 ? `
+                        <h2 class="section-title">Что нужно подтянуть</h2>
+                        <section class="card">
+                            <ul style="padding-left: 22px;">
+                                ${tasks.filter(t => t.score < t.max).map(t => `
+                                    <li style="margin-bottom: 6px;">
+                                        📌 <strong>№ ${t.num}</strong> — ${esc(t.topic)}
+                                        ${t.score > 0 ? '<span style="color: var(--warning); font-size: 13px;">(частично)</span>' : ''}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </section>
+                    ` : `
+                        <section class="card" style="background: var(--success-soft); border-left: 4px solid var(--success);">
+                            <p style="color: var(--success-text); font-weight: bold; margin: 0;">
+                                🎉 Все задания решены полностью!
+                            </p>
+                        </section>
+                    `}
+                `;
+            } catch (error) {
+                loading.style.display = 'none';
+                content.style.display = 'block';
+                content.innerHTML = `<div class="card"><p style="color: var(--danger);">Ошибка загрузки: ${esc(error.message)}</p></div>`;
+            }
+        }
+    </script>
+</body>
+</html>
