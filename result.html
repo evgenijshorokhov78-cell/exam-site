@@ -8,7 +8,7 @@
 </head>
 <body>
     <header class="navbar">
-        <span class="logo">💻 Пробный ЕГЭ</span>
+        <span class="logo">🎄 Пробный ЕГЭ</span>
         <nav>
             <a href="dashboard.html">Кабинет</a>
             <a href="stats.html">Моя статистика</a>
@@ -37,6 +37,7 @@
         const user = requireAuth();
         if (user) {
             initThemeToggle();
+            initSnow();
             document.getElementById('logoutBtn').addEventListener('click', e => {
                 e.preventDefault();
                 logout();
