@@ -8,7 +8,7 @@
 </head>
 <body>
     <div class="auth-container">
-        <h1>💻 Вход</h1>
+        <h1>🎄 Вход</h1>
         <div id="message"></div>
 
         <form id="loginForm">
@@ -27,7 +27,11 @@
     <script src="js/config.js"></script>
     <script src="js/api.js"></script>
     <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
     <script>
+        initSnow();
+        initThemeToggle();
+
         const form = document.getElementById('loginForm');
         const message = document.getElementById('message');
         const submitBtn = document.getElementById('submitBtn');
@@ -48,7 +52,6 @@
 
             try {
                 const data = await apiGet('checkLogin', { login, password });
-                // Сервер возвращает { success, token, user: { name, grade, login, role } }
                 const userWithToken = { ...data.user, token: data.token };
                 localStorage.setItem('currentUser', JSON.stringify(userWithToken));
                 window.location.replace('dashboard.html');
